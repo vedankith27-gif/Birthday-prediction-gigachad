@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Birthday Predictor &amp; Calculator</title>
   <style>
-    body { background: #d8b4fe; color: #0000cc; font-family: "Century", "Times New Roman", serif; padding: 20px; }
+    body { background: #d8b4fe; color: #0000cc; font-family: "Century", "Times New Roman", serif; padding: 20px; max-width: 640px; margin: 0 auto; }
     input, button { font-family: inherit; color: #0000cc; background: #f3e8ff; border: 2px solid #0000cc; border-radius: 6px; padding: 10px; margin: 6px 0; font-size: 16px; width: 100%; box-sizing: border-box; }
     button { background: #c084fc; font-weight: bold; }
     #output { margin-top: 16px; padding: 12px; background: #f3e8ff; border: 2px solid #0000cc; border-radius: 6px; line-height: 1.6; }
@@ -12,13 +13,50 @@
 </head>
 <body>
   <h2>Birthday Predictor &amp; Calculator</h2>
-  <form method="GET">
-    <label>Current Year:</label>
-    <input type="number" name="date" step="0.1" value="%s">
-    <label>Your Current Age:</label>
-    <input type="number" name="age" value="%s">
-    <button type="submit">Calculate in C</button>
+  <form id="birthday-form">
+    <label for="date">Current Year:</label>
+    <input id="date" name="date" type="number" min="1" max="9999" step="0.1" required>
+    <label for="age">Your Current Age:</label>
+    <input id="age" name="age" type="number" min="-999" max="999" step="1" required>
+    <button id="calculate" type="submit" disabled>Loading calculator...</button>
   </form>
-  <div id="output">%s</div>
+  <div id="output" role="status" aria-live="polite">Loading the compiled C calculator...</div>
+  <script src="birthday_predictor.js"></script>
+  <script>
+    const form = document.getElementById("birthday-form");
+    const yearInput = document.getElementById("date");
+    const ageInput = document.getElementById("age");
+    const button = document.getElementById("calculate");
+    const output = document.getElementById("output");
+
+    yearInput.value = new Date().getFullYear();
+
+    createBirthdayModule().then((module) => {
+      button.disabled = false;
+      button.textContent = "Calculate";
+      output.textContent = "Enter your current year and age, then select Calculate.";
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const year = Number(yearInput.value);
+        const age = Number(ageInput.value);
+
+        if (!Number.isFinite(year) || !Number.isInteger(age)) {
+          output.textContent = "Enter a valid year and whole-number age.";
+          return;
+        }
+
+        output.innerHTML = module.ccall(
+          "calculate_birthday",
+          "string",
+          ["number", "number"],
+          [year, age]
+        );
+      });
+    }).catch(() => {
+      button.textContent = "Calculator unavailable";
+      output.textContent = "The compiled calculator could not be loaded. Please try again later.";
+    });
+  </script>
 </body>
 </html>
