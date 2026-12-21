@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Birthday Predictor &amp; Calculator</title>
+  <style>
+    body { background: #d8b4fe; color: #0000cc; font-family: "Century", "Times New Roman", serif; padding: 20px; }
+    input, button { font-family: inherit; color: #0000cc; background: #f3e8ff; border: 2px solid #0000cc; border-radius: 6px; padding: 10px; margin: 6px 0; font-size: 16px; width: 100%; box-sizing: border-box; }
+    button { background: #c084fc; font-weight: bold; }
+    #output { margin-top: 16px; padding: 12px; background: #f3e8ff; border: 2px solid #0000cc; border-radius: 6px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <h2>Birthday Predictor &amp; Calculator</h2>
+  <form method="GET">
+    <label>Current Year:</label>
+    <input type="number" name="date" step="0.1" value="%s">
+    <label>Your Current Age:</label>
+    <input type="number" name="age" value="%s">
+    <button type="submit">Calculate in C</button>
+  </form>
+  <div id="output">%s</div>
+</body>
+</html>
