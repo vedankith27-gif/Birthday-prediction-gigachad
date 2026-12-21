@@ -17,7 +17,7 @@
     <label for="date">Current Year:</label>
     <input id="date" name="date" type="number" min="1" max="9999" step="0.1" required>
     <label for="age">Your Current Age:</label>
-    <input id="age" name="age" type="number" min="-999" max="999" step="1" required>
+    <input id="age" name="age" type="number" min="-999" max="999" step="0.1" required>
     <button id="calculate" type="submit" disabled>Loading calculator...</button>
   </form>
   <div id="output" role="status" aria-live="polite">Loading the compiled C calculator...</div>
@@ -31,32 +31,52 @@
 
     yearInput.value = new Date().getFullYear();
 
-    createBirthdayModule().then((module) => {
+    function connectCalculator(calculate) {
       button.disabled = false;
       button.textContent = "Calculate";
       output.textContent = "Enter your current year and age, then select Calculate.";
 
-      form.addEventListener("submit", (event) => {
+      form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const year = Number(yearInput.value);
         const age = Number(ageInput.value);
 
-        if (!Number.isFinite(year) || !Number.isInteger(age)) {
-          output.textContent = "Enter a valid year and whole-number age.";
+        if (!Number.isFinite(year) || !Number.isFinite(age)) {
+          output.textContent = "Enter a valid year and age.";
           return;
         }
 
-        output.innerHTML = module.ccall(
+        try {
+          output.innerHTML = await calculate(year, age);
+        } catch {
+          output.textContent = "The calculator could not complete your request. Please try again.";
+        }
+      });
+    }
+
+    if (typeof createBirthdayModule === "function") {
+      createBirthdayModule().then((module) => {
+        connectCalculator((year, age) => module.ccall(
           "calculate_birthday",
           "string",
           ["number", "number"],
           [year, age]
-        );
+        ));
+      }).catch(() => {
+        button.textContent = "Calculator unavailable";
+        output.textContent = "The compiled calculator could not be loaded. Please try again later.";
       });
-    }).catch(() => {
-      button.textContent = "Calculator unavailable";
-      output.textContent = "The compiled calculator could not be loaded. Please try again later.";
-    });
+    } else {
+      connectCalculator(async (year, age) => {
+        const query = new URLSearchParams({ date: String(year), age: String(age) });
+        const response = await fetch(`/calculate?${query}`);
+        if (!response.ok) {
+          throw new Error("Local calculator request failed");
+        }
+        return response.text();
+      });
+      output.textContent = "Using the local C calculator.";
+    }
   </script>
 </body>
 </html>
